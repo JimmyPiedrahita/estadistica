@@ -163,6 +163,24 @@ function generateFrequencyTable(values, min, max, count) {
     // 5. Desviación Estándar (Muestral)
     const stdDev = Math.sqrt(variance);
 
+    // --- CÁLCULOS DE MEDIDAS DE FORMA (DATOS AGRUPADOS) ---
+
+    // 6. Coeficiente de Sesgo de Pearson (Sk2): 3 * (Mean - Median) / StdDev
+    const pearsonSkewness = stdDev === 0 ? 0 : (3 * (mean - median)) / stdDev;
+
+    // 7. Coeficiente de Sesgo General (Fisher) - Muestral
+    // G1 = [n / ((n-1)(n-2))] * Sum(fi * ((xi - mean)/s)^3)
+    let sumFiDiffCubed = intervals.reduce((acc, curr) => {
+        const diff = curr.mark - mean;
+        return acc + (curr.freq * Math.pow(diff, 3));
+    }, 0);
+
+    let generalSkewness = 0;
+    if (count > 2 && stdDev > 0) {
+        const factor = count / ((count - 1) * (count - 2));
+        generalSkewness = factor * (sumFiDiffCubed / Math.pow(stdDev, 3));
+    }
+
     // Generar HTML de la tabla
     let tableHTML = `
         <div class="card border-info">
@@ -323,6 +341,53 @@ function generateFrequencyTable(values, min, max, count) {
                                 <small class="text-muted d-block mt-1 text-center">
                                     <strong>Cálculo:</strong>
                                     \\[ \\sqrt{${variance.toFixed(4)}} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Agregar HTML de las medidas de forma
+    tableHTML += `
+        <div class="card mt-4 border-secondary">
+            <div class="card-header bg-secondary text-white">
+                Medidas de Forma (Asimetría)
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title" style="color: #6f42c1;">Coeficiente de Pearson (Sk₂)</h5>
+                                <h3 class="text-center my-3">${pearsonSkewness.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ Sk_2 = \\frac{3(\\bar{x} - Me)}{s} \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong>
+                                    \\[ \\frac{3(${mean.toFixed(4)} - ${median.toFixed(4)})}{${stdDev.toFixed(4)}} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title" style="color: #fd7e14;">Coeficiente de Sesgo General (Fisher)</h5>
+                                <h3 class="text-center my-3">${generalSkewness.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ G_1 = \\frac{n}{(n-1)(n-2)} \\sum f_i \\left(\\frac{x_i - \\bar{x}}{s}\\right)^3 \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Interpretación:</strong>
+                                    ${generalSkewness > 0 ? 'Sesgo a la derecha (Positivo)' : (generalSkewness < 0 ? 'Sesgo a la izquierda (Negativo)' : 'Simétrica')}
                                 </small>
                             </div>
                         </div>
