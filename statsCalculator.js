@@ -28,6 +28,7 @@ function calculateAndDisplayStats(data) {
     const count = numericValues.length;
 
     displayStats(min, max, count);
+    generateFrequencyTable(numericValues, min, max, count);
 }
 
 function displayStats(min, max, count) {
@@ -63,4 +64,100 @@ function displayStats(min, max, count) {
         </div>
     `;
     container.classList.remove('d-none');
+}
+
+function generateFrequencyTable(values, min, max, count) {
+    // Fórmula de Sturges: k = 1 + 3.322 * log10(N)
+    const k = Math.ceil(1 + 3.322 * Math.log10(count));
+    const range = max - min;
+    const amplitude = range / k;
+
+    let intervals = [];
+    let currentLower = min;
+
+    for (let i = 0; i < k; i++) {
+        let currentUpper = currentLower + amplitude;
+        intervals.push({
+            lower: currentLower,
+            upper: currentUpper,
+            freq: 0
+        });
+        currentLower = currentUpper;
+    }
+
+    // Contar frecuencias
+    values.forEach(val => {
+        for (let i = 0; i < k; i++) {
+            let interval = intervals[i];
+            // Para el último intervalo, incluimos el límite superior
+            if (i === k - 1) {
+                // Usamos una pequeña tolerancia para errores de punto flotante
+                if (val >= interval.lower && val <= interval.upper + 0.00001) {
+                    interval.freq++;
+                    break;
+                }
+            } else {
+                if (val >= interval.lower && val < interval.upper) {
+                    interval.freq++;
+                    break;
+                }
+            }
+        }
+    });
+
+    // Generar HTML de la tabla
+    let tableHTML = `
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                Tabla de Frecuencias (Sturges: k=${k}, A=${amplitude.toFixed(4)})
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover text-center">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Clase (Intervalo)</th>
+                                <th>Marca de Clase (xi)</th>
+                                <th>Frecuencia Absoluta (fi)</th>
+                                <th>Frecuencia Relativa (hi)</th>
+                                <th>Frecuencia Acumulada (Fi)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+
+    let accumulatedFreq = 0;
+    intervals.forEach((interval, index) => {
+        accumulatedFreq += interval.freq;
+        const relativeFreq = interval.freq / count;
+        const mark = (interval.lower + interval.upper) / 2;
+        
+        // Formato del intervalo: [a, b) excepto el último que es [a, b]
+        const bracketOpen = '[';
+        const bracketClose = index === k - 1 ? ']' : ')';
+        
+        tableHTML += `
+            <tr>
+                <td>${bracketOpen}${interval.lower.toFixed(3)} - ${interval.upper.toFixed(3)}${bracketClose}</td>
+                <td>${mark.toFixed(3)}</td>
+                <td>${interval.freq}</td>
+                <td>${relativeFreq.toFixed(4)}</td>
+                <td>${accumulatedFreq}</td>
+            </tr>
+        `;
+    });
+
+    tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const container = document.getElementById('tableContainer');
+    if (container) {
+        container.innerHTML = tableHTML;
+        container.classList.remove('d-none');
+    }
 }
