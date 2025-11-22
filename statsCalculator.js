@@ -149,6 +149,20 @@ function generateFrequencyTable(values, min, max, count) {
     // Si d1+d2 es 0, evitar NaN
     const mode = (d1 + d2) === 0 ? Li_mode : Li_mode + (d1 / (d1 + d2)) * amplitude;
 
+    // --- CÁLCULOS DE MEDIDAS DE DISPERSIÓN (DATOS AGRUPADOS) ---
+
+    // 4. Varianza (Muestral): Sum(fi * (xi - mean)^2) / (n - 1)
+    let sumFiDiffSq = intervals.reduce((acc, curr) => {
+        const diff = curr.mark - mean;
+        return acc + (curr.freq * Math.pow(diff, 2));
+    }, 0);
+    
+    // Usamos n-1 para varianza muestral. Si count es 1, evitamos división por cero.
+    const variance = count > 1 ? sumFiDiffSq / (count - 1) : 0;
+    
+    // 5. Desviación Estándar (Muestral)
+    const stdDev = Math.sqrt(variance);
+
     // Generar HTML de la tabla
     let tableHTML = `
         <div class="card border-info">
@@ -250,6 +264,53 @@ function generateFrequencyTable(values, min, max, count) {
                                 <small class="text-muted d-block mt-1 text-center">
                                     <strong>Cálculo:</strong>
                                     \\[ ${Li_mode.toFixed(3)} + \\frac{${d1}}{${d1} + ${d2}} \\cdot ${amplitude.toFixed(3)} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Agregar HTML de las medidas de dispersión
+    tableHTML += `
+        <div class="card mt-4 border-secondary">
+            <div class="card-header bg-secondary text-white">
+                Medidas de Dispersión (Datos Agrupados)
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title text-warning">Varianza (Muestral)</h5>
+                                <h3 class="text-center my-3">${variance.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ s^2 = \\frac{\\sum f_i \\cdot (x_i - \\bar{x})^2}{n - 1} \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong>
+                                    \\[ \\frac{${sumFiDiffSq.toFixed(2)}}{${count} - 1} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title text-info">Desviación Estándar (Muestral)</h5>
+                                <h3 class="text-center my-3">${stdDev.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ s = \\sqrt{s^2} \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong>
+                                    \\[ \\sqrt{${variance.toFixed(4)}} \\]
                                 </small>
                             </div>
                         </div>
