@@ -41,7 +41,7 @@ function displayStats(min, max, count) {
                 <div class="card text-center border-success mb-3">
                     <div class="card-header bg-success text-white">Valor Mínimo</div>
                     <div class="card-body">
-                        <h5 class="card-title">${min}</h5>
+                        <h5 class="card-title">${min} s</h5>
                     </div>
                 </div>
             </div>
@@ -49,7 +49,7 @@ function displayStats(min, max, count) {
                 <div class="card text-center border-danger mb-3">
                     <div class="card-header bg-danger text-white">Valor Máximo</div>
                     <div class="card-body">
-                        <h5 class="card-title">${max}</h5>
+                        <h5 class="card-title">${max} s</h5>
                     </div>
                 </div>
             </div>
@@ -193,8 +193,8 @@ function generateFrequencyTable(values, min, max, count) {
         
         tableHTML += `
             <tr>
-                <td>${bracketOpen}${interval.lower.toFixed(3)} - ${interval.upper.toFixed(3)}${bracketClose}</td>
-                <td>${interval.mark.toFixed(3)}</td>
+                <td>${bracketOpen}${interval.lower.toFixed(3)} - ${interval.upper.toFixed(3)}${bracketClose} s</td>
+                <td>${interval.mark.toFixed(3)} s</td>
                 <td>${interval.freq}</td>
                 <td>${relativeFreq.toFixed(4)}</td>
                 <td>${interval.accumulatedFreq}</td>
@@ -222,7 +222,7 @@ function generateFrequencyTable(values, min, max, count) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title text-primary">Media (Promedio)</h5>
-                                <h3 class="text-center my-3">${mean.toFixed(4)}</h3>
+                                <h3 class="text-center my-3">${mean.toFixed(4)} s</h3>
                                 <hr>
                                 <div class="text-center mb-2">
                                     <strong>Fórmula:</strong>
@@ -238,7 +238,7 @@ function generateFrequencyTable(values, min, max, count) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title text-success">Mediana</h5>
-                                <h3 class="text-center my-3">${median.toFixed(4)}</h3>
+                                <h3 class="text-center my-3">${median.toFixed(4)} s</h3>
                                 <hr>
                                 <div class="text-center mb-2">
                                     <strong>Fórmula:</strong>
@@ -255,7 +255,7 @@ function generateFrequencyTable(values, min, max, count) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title text-danger">Moda</h5>
-                                <h3 class="text-center my-3">${mode.toFixed(4)}</h3>
+                                <h3 class="text-center my-3">${mode.toFixed(4)} s</h3>
                                 <hr>
                                 <div class="text-center mb-2">
                                     <strong>Fórmula:</strong>
@@ -285,7 +285,7 @@ function generateFrequencyTable(values, min, max, count) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title text-warning">Varianza (Muestral)</h5>
-                                <h3 class="text-center my-3">${variance.toFixed(4)}</h3>
+                                <h3 class="text-center my-3">${variance.toFixed(4)} s²</h3>
                                 <hr>
                                 <div class="text-center mb-2">
                                     <strong>Fórmula:</strong>
@@ -302,7 +302,7 @@ function generateFrequencyTable(values, min, max, count) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title text-info">Desviación Estándar (Muestral)</h5>
-                                <h3 class="text-center my-3">${stdDev.toFixed(4)}</h3>
+                                <h3 class="text-center my-3">${stdDev.toFixed(4)} s</h3>
                                 <hr>
                                 <div class="text-center mb-2">
                                     <strong>Fórmula:</strong>
