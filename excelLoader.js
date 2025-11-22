@@ -27,6 +27,9 @@ document.getElementById('excelFile').addEventListener('change', function(e) {
                 const jsonData = XLSX.utils.sheet_to_json(worksheet, {
                     raw: false
                 });
+
+                // Calcular y mostrar estadísticas
+                calculateAndDisplayStats(jsonData);
             });
 
             statusMessage.className = 'alert alert-success';
