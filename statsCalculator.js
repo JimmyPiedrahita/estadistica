@@ -105,6 +105,50 @@ function generateFrequencyTable(values, min, max, count) {
         }
     });
 
+    // --- CÁLCULOS DE MEDIDAS DE TENDENCIA CENTRAL (DATOS AGRUPADOS) ---
+    
+    // Pre-calcular valores necesarios
+    let currentAccumulatedFreq = 0;
+    intervals.forEach(interval => {
+        interval.mark = (interval.lower + interval.upper) / 2;
+        currentAccumulatedFreq += interval.freq;
+        interval.accumulatedFreq = currentAccumulatedFreq;
+    });
+
+    // 1. Media: Sum(fi * xi) / N
+    let sumFiXi = intervals.reduce((acc, curr) => acc + (curr.freq * curr.mark), 0);
+    const mean = sumFiXi / count;
+
+    // 2. Mediana: Li + ((N/2 - Fi-1) / fi) * A
+    const halfCount = count / 2;
+    const medianClassIndex = intervals.findIndex(interval => interval.accumulatedFreq >= halfCount);
+    const medianClass = intervals[medianClassIndex];
+    const Li_median = medianClass.lower;
+    const Fi_prev_median = medianClassIndex > 0 ? intervals[medianClassIndex - 1].accumulatedFreq : 0;
+    const fi_median = medianClass.freq;
+    // Evitar división por cero si fi_median es 0 (aunque raro en mediana)
+    const median = fi_median === 0 ? Li_median : Li_median + ((halfCount - Fi_prev_median) / fi_median) * amplitude;
+
+    // 3. Moda: Li + ((fi - fi-1) / ((fi - fi-1) + (fi - fi+1))) * A
+    let maxFreq = -1;
+    let modeClassIndex = -1;
+    intervals.forEach((interval, index) => {
+        if (interval.freq > maxFreq) {
+            maxFreq = interval.freq;
+            modeClassIndex = index;
+        }
+    });
+    const modeClass = intervals[modeClassIndex];
+    const Li_mode = modeClass.lower;
+    const fi_mode = modeClass.freq;
+    const fi_prev_mode = modeClassIndex > 0 ? intervals[modeClassIndex - 1].freq : 0;
+    const fi_next_mode = modeClassIndex < intervals.length - 1 ? intervals[modeClassIndex + 1].freq : 0;
+    
+    const d1 = fi_mode - fi_prev_mode;
+    const d2 = fi_mode - fi_next_mode;
+    // Si d1+d2 es 0, evitar NaN
+    const mode = (d1 + d2) === 0 ? Li_mode : Li_mode + (d1 / (d1 + d2)) * amplitude;
+
     // Generar HTML de la tabla
     let tableHTML = `
         <div class="card border-info">
@@ -126,11 +170,8 @@ function generateFrequencyTable(values, min, max, count) {
                         <tbody>
     `;
 
-    let accumulatedFreq = 0;
     intervals.forEach((interval, index) => {
-        accumulatedFreq += interval.freq;
         const relativeFreq = interval.freq / count;
-        const mark = (interval.lower + interval.upper) / 2;
         
         // Formato del intervalo: [a, b) excepto el último que es [a, b]
         const bracketOpen = '[';
@@ -139,10 +180,10 @@ function generateFrequencyTable(values, min, max, count) {
         tableHTML += `
             <tr>
                 <td>${bracketOpen}${interval.lower.toFixed(3)} - ${interval.upper.toFixed(3)}${bracketClose}</td>
-                <td>${mark.toFixed(3)}</td>
+                <td>${interval.mark.toFixed(3)}</td>
                 <td>${interval.freq}</td>
                 <td>${relativeFreq.toFixed(4)}</td>
-                <td>${accumulatedFreq}</td>
+                <td>${interval.accumulatedFreq}</td>
             </tr>
         `;
     });
@@ -155,9 +196,76 @@ function generateFrequencyTable(values, min, max, count) {
         </div>
     `;
 
+    // Agregar HTML de las estadísticas
+    tableHTML += `
+        <div class="card mt-4 border-secondary">
+            <div class="card-header bg-secondary text-white">
+                Medidas de Tendencia Central (Datos Agrupados)
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">Media (Promedio)</h5>
+                                <h3 class="text-center my-3">${mean.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ \\bar{x} = \\frac{\\sum f_i \\cdot x_i}{N} \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong> \\[ \\frac{${sumFiXi.toFixed(2)}}{${count}} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">Mediana</h5>
+                                <h3 class="text-center my-3">${median.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ Me = L_i + \\frac{\\frac{N}{2} - F_{i-1}}{f_i} \\cdot A \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong>
+                                    \\[ ${Li_median.toFixed(3)} + \\frac{${halfCount} - ${Fi_prev_median}}{${fi_median}} \\cdot ${amplitude.toFixed(3)} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title text-danger">Moda</h5>
+                                <h3 class="text-center my-3">${mode.toFixed(4)}</h3>
+                                <hr>
+                                <div class="text-center mb-2">
+                                    <strong>Fórmula:</strong>
+                                    \\[ Mo = L_i + \\frac{f_i - f_{i-1}}{(f_i - f_{i-1}) + (f_i - f_{i+1})} \\cdot A \\]
+                                </div>
+                                <small class="text-muted d-block mt-1 text-center">
+                                    <strong>Cálculo:</strong>
+                                    \\[ ${Li_mode.toFixed(3)} + \\frac{${d1}}{${d1} + ${d2}} \\cdot ${amplitude.toFixed(3)} \\]
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
     const container = document.getElementById('tableContainer');
     if (container) {
         container.innerHTML = tableHTML;
         container.classList.remove('d-none');
+        // Renderizar MathJax
+        if (window.MathJax) {
+            window.MathJax.typesetPromise([container]);
+        }
     }
 }
