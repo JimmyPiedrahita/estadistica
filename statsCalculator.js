@@ -210,6 +210,18 @@ function generateFrequencyTable(values, min, max, count) {
         </div>
     `;
 
+    // Agregar HTML del Histograma
+    tableHTML += `
+        <div class="card mt-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                Histograma
+            </div>
+            <div class="card-body">
+                <canvas id="histogramChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    `;
+
     // Agregar HTML de las estadísticas
     tableHTML += `
         <div class="card mt-4 border-secondary">
@@ -328,5 +340,62 @@ function generateFrequencyTable(values, min, max, count) {
         if (window.MathJax) {
             window.MathJax.typesetPromise([container]);
         }
+
+        // Generar Histograma con Chart.js
+        const ctx = document.getElementById('histogramChart').getContext('2d');
+        
+        const labels = intervals.map((interval, index) => {
+            const bracketOpen = '[';
+            const bracketClose = index === k - 1 ? ']' : ')';
+            return `${bracketOpen}${interval.lower.toFixed(3)} - ${interval.upper.toFixed(3)}${bracketClose}`;
+        });
+        
+        const dataPoints = intervals.map(interval => interval.freq);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Frecuencia Absoluta',
+                    data: dataPoints,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                    barPercentage: 1.0,
+                    categoryPercentage: 1.0
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Frecuencia'
+                        },
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Intervalos (s)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Histograma de Frecuencias'
+                    }
+                }
+            }
+        });
     }
 }
