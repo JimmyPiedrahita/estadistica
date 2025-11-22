@@ -1,6 +1,9 @@
 function calculateAndDisplayStats(data) {
     console.log("Calculando estadísticas...", data);
     
+    // Mostrar metadatos (Ciudades y Operadores)
+    displayMetadata(data);
+
     // Filtrar filas que tengan la columna 'Valor'
     const values = data.map(row => row['Valor']).filter(val => val !== undefined && val !== null && val !== '');
 
@@ -29,6 +32,49 @@ function calculateAndDisplayStats(data) {
 
     displayStats(min, max, count);
     generateFrequencyTable(numericValues, min, max, count);
+}
+
+function displayMetadata(data) {
+    const container = document.getElementById('metadataContainer');
+    if (!container) return;
+
+    // Extract unique cities and operators
+    // Intentamos buscar columnas que coincidan con 'Ciudad' u 'Operador' (case insensitive)
+    const cities = new Set();
+    const operators = new Set();
+
+    data.forEach(row => {
+        // Buscar claves que coincidan
+        Object.keys(row).forEach(key => {
+            const lowerKey = key.toLowerCase();
+            if (lowerKey.includes('ciudad')) {
+                cities.add(row[key]);
+            }
+            if (lowerKey.includes('operador')) {
+                operators.add(row[key]);
+            }
+        });
+    });
+
+    const citiesList = Array.from(cities).filter(c => c).sort().join(', ');
+    const operatorsList = Array.from(operators).filter(o => o).sort().join(', ');
+
+    container.innerHTML = `
+        <div class="card border-secondary mb-3">
+            <div class="card-header bg-secondary text-white">Información General</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Ciudades encontradas:</strong>
+                    <p class="card-text">${citiesList || 'Ninguna'}</p>
+                </div>
+                <div>
+                    <strong>Operadores encontrados:</strong>
+                    <p class="card-text">${operatorsList || 'Ninguno'}</p>
+                </div>
+            </div>
+        </div>
+    `;
+    container.classList.remove('d-none');
 }
 
 function displayStats(min, max, count) {
