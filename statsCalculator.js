@@ -1,6 +1,4 @@
 function calculateAndDisplayStats(data) {
-    console.log("Calculando estadísticas...", data);
-    
     // Mostrar metadatos (Ciudades y Operadores)
     displayMetadata(data);
 
@@ -172,7 +170,7 @@ function generateFrequencyTable(values, min, max, count) {
     const Li_median = medianClass.lower;
     const Fi_prev_median = medianClassIndex > 0 ? intervals[medianClassIndex - 1].accumulatedFreq : 0;
     const fi_median = medianClass.freq;
-    // Evitar división por cero si fi_median es 0 (aunque raro en mediana)
+    // Evitar división por cero si fi_median es 0
     const median = fi_median === 0 ? Li_median : Li_median + ((halfCount - Fi_prev_median) / fi_median) * amplitude;
 
     // 3. Moda: Li + ((fi - fi-1) / ((fi - fi-1) + (fi - fi+1))) * A
