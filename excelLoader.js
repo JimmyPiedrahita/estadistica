@@ -30,6 +30,11 @@ document.getElementById('excelFile').addEventListener('change', function(e) {
 
                 // Calcular y mostrar estadísticas
                 calculateAndDisplayStats(jsonData);
+
+                // Inicializar Probabilidad Condicional
+                if (typeof initConditionalProbability === 'function') {
+                    initConditionalProbability(jsonData);
+                }
             });
 
             statusMessage.className = 'alert alert-success';
