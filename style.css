@@ -1,7 +1,133 @@
+/* Modern Pastel Theme */
+:root {
+    --pastel-bg: #fdfbf7; /* Creamy white */
+    --pastel-card-bg: #ffffff;
+    
+    /* Pastel Colors */
+    --col-primary: #ff9a9e; /* Soft Pink */
+    --col-secondary: #a18cd1; /* Soft Purple */
+    
+    --col-success: #88d8b0; /* Pastel Green */
+    --col-info: #8fd3f4; /* Pastel Blue */
+    --col-warning: #f6e58d; /* Pastel Yellow */
+    --col-danger: #ff6b6b; /* Pastel Red */
+    
+    --text-dark: #4a4a4a;
+    --text-light: #ffffff;
+}
+
 body {
-    background-color: #f8f9fa;
+    background-color: var(--pastel-bg);
+    color: var(--text-dark);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .card {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    background-color: var(--pastel-card-bg);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-header {
+    border-bottom: none;
+    padding: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Overriding Bootstrap Backgrounds */
+.bg-primary {
+    background-color: var(--col-secondary) !important; /* Solid Soft Purple */
+    color: white !important;
+}
+
+.bg-secondary {
+    background-color: #dfe6e9 !important;
+    color: var(--text-dark) !important;
+}
+/* Fix text-white on secondary if it exists */
+.bg-secondary.text-white {
+    color: var(--text-dark) !important;
+}
+
+.bg-success {
+    background-color: var(--col-success) !important;
+    color: var(--text-dark) !important;
+}
+.bg-success.text-white {
+    color: var(--text-dark) !important;
+}
+
+.bg-danger {
+    background-color: var(--col-danger) !important;
+    color: white !important;
+}
+
+.bg-info {
+    background-color: var(--col-info) !important;
+    color: var(--text-dark) !important;
+}
+.bg-info.text-white {
+    color: var(--text-dark) !important;
+}
+
+.bg-warning {
+    background-color: var(--col-warning) !important;
+    color: var(--text-dark) !important;
+}
+
+/* Form Controls */
+.form-control {
+    border-radius: 10px;
+    border: 2px solid #f1f2f6;
+    padding: 10px 15px;
+}
+
+.form-control:focus {
+    border-color: var(--col-secondary);
+    box-shadow: 0 0 0 0.2rem rgba(161, 140, 209, 0.25);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--col-secondary);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+}
+
+.btn-primary:hover {
+    background-color: #8e44ad;
+}
+
+/* Table */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table-dark {
+    background-color: #6c5ce7 !important; /* Deep purple for header */
+    color: white;
+}
+
+.table thead th {
+    border-top: none;
+    background-color: #6c5ce7;
+    color: white;
+}
+
+/* Alerts */
+.alert-info {
+    background-color: #dff9fb;
+    border-color: #c7ecee;
+    color: #130f40;
+    border-radius: 10px;
 }
